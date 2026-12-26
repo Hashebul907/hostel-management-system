@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hostel Management System - Hasibul Hasan</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #fffbeb; color: #1e293b; }
+    header { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; padding: 24px 15px; text-align: center; }
+    header h1 { margin: 0; font-size: 26px; }
+    header p { margin: 5px 0 0; opacity: 0.9; font-size: 14px; }
+    .container { max-width: 1000px; margin: -20px auto 30px; padding: 0 15px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .stat-card { background: #fff; padding: 18px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); text-align: center; }
+    .stat-card h2 { margin: 0; font-size: 28px; color: #b45309; }
+    .stat-card p { margin: 4px 0 0; font-size: 13px; color: #64748b; font-weight: 600; }
+    .card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); margin-bottom: 20px; }
+    .card h3 { margin-top: 0; font-size: 17px; border-bottom: 2px solid #fef3c7; padding-bottom: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+    input, select, button { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    input:focus, select:focus { outline: none; border-color: #d97706; }
+    button { background: #d97706; color: #fff; border: none; cursor: pointer; font-weight: 600; }
+    button:hover { background: #b45309; }
+    .search-box { width: 100%; margin-bottom: 12px; background: #f8fafc; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f8fafc; color: #475569; }
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .bg-paid { background: #dcfce7; color: #166534; }
+    .bg-due { background: #fee2e2; color: #991b1b; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; margin-right: 4px; }
+    .btn-pay { background: #0284c7; }
+    .btn-del { background: #dc2626; }
+    footer { text-align: center; padding: 15px; color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🏢 Hostel Management System</h1>
+    <p>Student Room Allocation & Monthly Fee Tracker</p>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-card"><h2 id="totalBoarders">0</h2><p>Total Boarders</p></div>
+      <div class="stat-card"><h2 id="paidCount" style="color:#16a34a">0</h2><p>Fee Paid</p></div>
+      <div class="stat-card"><h2 id="dueCount" style="color:#dc2626">0</h2><p>Fee Due</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Assign Room to Student</h3>
+      <div class="form-grid">
+        <input type="text" id="roomNo" placeholder="Room No (e.g. 204)">
+        <input type="text" id="studentName" placeholder="Student Name">
+        <input type="text" id="phone" placeholder="Phone Number">
+        <select id="feeStatus">
+          <option value="Paid">Paid</option>
+          <option value="Due">Due</option>
+        </select>
+        <button onclick="addBoarder()">+ Assign Room</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Boarder List</h3>
+      <input type="text" id="search" class="search-box" placeholder="🔍 Search by Room No, Student Name or Phone..." onkeyup="renderBoarders()">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Room No</th><th>Student Name</th><th>Phone</th><th>Fee Status</th><th>Action</th></tr></thead>
+          <tbody id="hostelList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <footer>Developed by <strong>Hasibul Hasan</strong> | Diploma in CST (6th Semester)</footer>
+
+  <script>
+    let boarders = JSON.parse(localStorage.getItem('hms_boarders_v2')) || [
+      { room: '101', name: 'Rakibul Islam', phone: '01711-000000', fee: 'Paid' },
+      { room: '102', name: 'Ariful Haque', phone: '01812-111111', fee: 'Due' }
+    ];
+
+    function renderBoarders() {
+      const q = document.getElementById('search').value.toLowerCase();
+      const tbody = document.getElementById('hostelList');
+      tbody.innerHTML = '';
+      let paid = 0, due = 0;
+
+      boarders.forEach((b, i) => {
+        if (b.fee === 'Paid') paid++; else due++;
+        if (!b.room.toLowerCase().includes(q) && !b.name.toLowerCase().includes(q) && !b.phone.includes(q)) return;
+        const badge = b.fee === 'Paid' ? 'bg-paid' : 'bg-due';
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>Room ${b.room}</strong></td>
+            <td>${b.name}</td>
+            <td>${b.phone}</td>
+            <td><span class="badge ${badge}">${b.fee}</span></td>
+            <td>
+              <button class="btn-sm btn-pay" onclick="toggleFee(${i})">Toggle Fee</button>
+              <button class="btn-sm btn-del" onclick="deleteBoarder(${i})">Remove</button>
+            </td>
+          </tr>`;
+      });
+
+      document.getElementById('totalBoarders').innerText = boarders.length;
+      document.getElementById('paidCount').innerText = paid;
+      document.getElementById('dueCount').innerText = due;
+      localStorage.setItem('hms_boarders_v2', JSON.stringify(boarders));
+    }
+
+    function addBoarder() {
+      const room = document.getElementById('roomNo').value.trim();
+      const name = document.getElementById('studentName').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const fee = document.getElementById('feeStatus').value;
+      if (!room || !name || !phone) return alert('Please fill all fields!');
+      boarders.unshift({ room, name, phone, fee });
+      document.getElementById('roomNo').value = '';
+      document.getElementById('studentName').value = '';
+      document.getElementById('phone').value = '';
+      renderBoarders();
+    }
+
+    function toggleFee(i) { boarders[i].fee = boarders[i].fee === 'Paid' ? 'Due' : 'Paid'; renderBoarders(); }
+    function deleteBoarder(i) { if (confirm('Remove this boarder?')) { boarders.splice(i, 1); renderBoarders(); } }
+    renderBoarders();
+  </script>
+</body>
+</html>
