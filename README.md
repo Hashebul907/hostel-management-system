@@ -8,7 +8,6 @@ A responsive web-based Hostel Management System developed for the Diploma in CST
 ## ✨ Key Features
 - Live Dashboard with real-time statistics
 - Instant Search & Filter functionality
-- [Paste the 2 project-specific lines from below here]
 - Automatic data persistence using Browser `localStorage`
 - Clean, mobile-friendly responsive UI
 
